@@ -149,6 +149,7 @@ public final class WakeWordTokenizer {
         List<String> tokens = new ArrayList<>();
         List<String> readable = new ArrayList<>();
         int syllables = 0;
+        boolean hasTuvok = false;
 
         int i = 0;
         while (i < p.length()) {
@@ -174,6 +175,7 @@ public final class WakeWordTokenizer {
                         && (isEnglishLetter(p.charAt(j)) || p.charAt(j) == '\'')) j++;
                 String word = p.substring(i, j).toUpperCase(Locale.US);
                 String phones = CUSTOM_ENGLISH.getOrDefault(word, english.get(word));
+                if ("TUVOK".equals(word)) hasTuvok = true;
                 if (phones == null) {
                     return Result.fail(Err.UNKNOWN_ENGLISH, word);
                 }
@@ -201,7 +203,13 @@ public final class WakeWordTokenizer {
 
         String tok = String.join(" ", tokens);
         String display = String.join(" ", readable);
-        String line = tok + " @" + p.replace(' ', '_');
+        String label = p.replace(' ', '_');
+        // Test both unstressed and primary-stress versions of the final vowel in Tuvok.
+        // The spoken vowel rhymes with "rock"; the model may score AA1 better than AA0.
+        String line = tok + " @" + label;
+        if (hasTuvok && tok.contains("AA0")) {
+            line += "/" + tok.replaceFirst("AA0", "AA1") + " @" + label;
+        }
 
         if (syllables < 3) {
             return new Result(true, tok, display, line, Err.TOO_SHORT, null, syllables);
