@@ -1,9 +1,7 @@
 name: Build and Release GPTWake APK
 
 on:
-  push:
-    branches:
-      - main
+  # Signed releases are manual until signing secrets are configured.
   workflow_dispatch:
 
 permissions:
