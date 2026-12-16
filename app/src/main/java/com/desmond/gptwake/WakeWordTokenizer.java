@@ -77,6 +77,12 @@ public final class WakeWordTokenizer {
 
     private final Map<Character, String[]> han = new HashMap<>(32768);
     private final Map<String, String> english = new HashMap<>(160000);
+
+    // Proper names absent from the bundled CMU dictionary can be added here without
+    // modifying the upstream dictionary asset. Tuvok is pronounced TOO-vok.
+    private static final Map<String, String> CUSTOM_ENGLISH = Map.of(
+            "TUVOK", "T UW1 V AA0 K"
+    );
     private final Set<String> valid = new HashSet<>(512);
     private volatile boolean loaded;
 
@@ -167,7 +173,7 @@ public final class WakeWordTokenizer {
                 while (j < p.length()
                         && (isEnglishLetter(p.charAt(j)) || p.charAt(j) == '\'')) j++;
                 String word = p.substring(i, j).toUpperCase(Locale.US);
-                String phones = english.get(word);
+                String phones = CUSTOM_ENGLISH.getOrDefault(word, english.get(word));
                 if (phones == null) {
                     return Result.fail(Err.UNKNOWN_ENGLISH, word);
                 }
