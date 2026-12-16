@@ -39,7 +39,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.desmond.gptwake"
+        applicationId = "com.desmond.gptwake.tuvok2"
         minSdk = 32
         targetSdk = 36
         versionCode = 3
@@ -87,8 +87,6 @@ android {
 
     buildTypes {
         debug {
-            // Install the Tuvok test build alongside the original release app.
-            applicationIdSuffix = ".tuvok"
             isMinifyEnabled = false
         }
         release {
