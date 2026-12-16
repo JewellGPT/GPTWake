@@ -49,8 +49,12 @@ jobs:
             echo "Missing repository secret TUVOK_KEYSTORE_BASE64" >&2
             exit 1
           fi
-          printf '%s' "$TUVOK_KEYSTORE_BASE64" | base64 --decode > debug.keystore
-          keytool -list -keystore debug.keystore -storepass android -alias probe >/dev/null
+          printf '%s' "$TUVOK_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > debug.keystore
+          if ! keytool -list -keystore debug.keystore -storepass android -alias probe; then
+            echo "The saved secret decoded, but it is not the expected keystore (password android, alias probe)." >&2
+            exit 1
+          fi
+          echo "Stable signing keystore validated."
 
       # Some upstream unit tests download external Maven artifacts at runtime.
       # That network-dependent test step fails in this fork's CI environment;
