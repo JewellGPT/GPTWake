@@ -39,6 +39,19 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Install stable Tuvok signing key
+        shell: bash
+        env:
+          TUVOK_KEYSTORE_BASE64: ${{ secrets.TUVOK_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TUVOK_KEYSTORE_BASE64" ]]; then
+            echo "Missing repository secret TUVOK_KEYSTORE_BASE64" >&2
+            exit 1
+          fi
+          printf '%s' "$TUVOK_KEYSTORE_BASE64" | base64 --decode > debug.keystore
+          keytool -list -keystore debug.keystore -storepass android -alias probe >/dev/null
+
       # Some upstream unit tests download external Maven artifacts at runtime.
       # That network-dependent test step fails in this fork's CI environment;
       # compile/package the installable APK directly for the device test.
