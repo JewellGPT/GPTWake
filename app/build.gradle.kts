@@ -87,6 +87,8 @@ android {
 
     buildTypes {
         debug {
+            // Install the Tuvok test build alongside the original release app.
+            applicationIdSuffix = ".tuvok"
             isMinifyEnabled = false
         }
         release {
